@@ -51,6 +51,10 @@
     }
   }
 
+  function unlock() {
+    getContext();
+  }
+
   function setEnabled(flag) {
     enabled = Boolean(flag);
   }
@@ -104,6 +108,7 @@
   }
 
   global.SlateGridAudio = {
+    unlock: unlock,
     setEnabled: setEnabled,
     isEnabled: isEnabled,
     playSelect: playSelect,

@@ -85,6 +85,10 @@
     var activeTab = 'classic';
     var selectedSlot = null;
     var boardCells = [];
+    var renderedBoard = [];
+    var justPlacedCells = [];
+    var activePreviewCells = [];
+    var lastPreviewKey = '';
     var toastTimer = null;
     var calloutTimer = null;
 
@@ -103,10 +107,13 @@
       pointerType: 'mouse',
       startX: 0,
       startY: 0,
+      pendingX: 0,
+      pendingY: 0,
+      rafId: 0,
       targetRow: -1,
       targetCol: -1,
-      cellSize: 40,
-      gapSize: 4
+      geom: null,
+      piece: null
     };
 
     function showToast(message) {
@@ -152,8 +159,13 @@
     function buildBoardGrid() {
       gameBoardEl.innerHTML = '';
       boardCells = [];
+      renderedBoard = [];
+      justPlacedCells = [];
+      activePreviewCells = [];
+      lastPreviewKey = '';
       for (var r = 0; r < engine.BOARD_SIZE; r++) {
         var rowArr = [];
+        var valArr = [];
         for (var c = 0; c < engine.BOARD_SIZE; c++) {
           var cell = document.createElement('button');
           cell.type = 'button';
@@ -163,32 +175,43 @@
           cell.dataset.row = String(r);
           cell.dataset.col = String(c);
           rowArr.push(cell);
+          valArr.push(-1);
           gameBoardEl.appendChild(cell);
         }
         boardCells.push(rowArr);
+        renderedBoard.push(valArr);
       }
     }
 
     function clearBoardPreviews() {
-      for (var r = 0; r < engine.BOARD_SIZE; r++) {
-        for (var c = 0; c < engine.BOARD_SIZE; c++) {
-          var el = boardCells[r][c];
-          el.classList.remove('is-preview-valid', 'is-preview-invalid', 'is-line-hint');
-        }
+      lastPreviewKey = '';
+      if (activePreviewCells.length === 0) {
+        return;
       }
+      for (var i = 0; i < activePreviewCells.length; i++) {
+        activePreviewCells[i].classList.remove('is-preview-valid', 'is-preview-invalid', 'is-line-hint');
+      }
+      activePreviewCells = [];
     }
 
     function previewPlacementAt(slotIndex, startRow, startCol) {
-      clearBoardPreviews();
       if (slotIndex == null || slotIndex < 0) {
+        clearBoardPreviews();
         return;
       }
+      var nextKey = slotIndex + ':' + startRow + ':' + startCol;
+      if (nextKey === lastPreviewKey) {
+        return;
+      }
+      clearBoardPreviews();
+      lastPreviewKey = nextKey;
+
       var snap = engine.getSnapshot();
       var piece = snap.tray[slotIndex];
       if (!piece) {
         return;
       }
-      var analysis = engine.analyzePlacement(snap.board, piece, startRow, startCol);
+      var analysis = engine.analyzePlacement(snap.board, piece, startRow, startCol, false);
       var previewClass = analysis.valid ? 'is-preview-valid' : 'is-preview-invalid';
 
       for (var r = 0; r < piece.shape.length; r++) {
@@ -197,7 +220,9 @@
             var tr = startRow + r;
             var tc = startCol + c;
             if (tr >= 0 && tr < engine.BOARD_SIZE && tc >= 0 && tc < engine.BOARD_SIZE) {
-              boardCells[tr][tc].classList.add(previewClass);
+              var targetCell = boardCells[tr][tc];
+              targetCell.classList.add(previewClass);
+              activePreviewCells.push(targetCell);
             }
           }
         }
@@ -207,19 +232,28 @@
         for (var ri = 0; ri < analysis.rowsToClear.length; ri++) {
           var rowIdx = analysis.rowsToClear[ri];
           for (var col = 0; col < engine.BOARD_SIZE; col++) {
-            boardCells[rowIdx][col].classList.add('is-line-hint');
+            var rCell = boardCells[rowIdx][col];
+            rCell.classList.add('is-line-hint');
+            activePreviewCells.push(rCell);
           }
         }
         for (var ci = 0; ci < analysis.colsToClear.length; ci++) {
           var colIdx = analysis.colsToClear[ci];
           for (var row = 0; row < engine.BOARD_SIZE; row++) {
-            boardCells[row][colIdx].classList.add('is-line-hint');
+            var cCell = boardCells[row][colIdx];
+            cCell.classList.add('is-line-hint');
+            activePreviewCells.push(cCell);
           }
         }
       }
     }
 
     function renderBoard(board, placedCoords) {
+      for (var ji = 0; ji < justPlacedCells.length; ji++) {
+        justPlacedCells[ji].classList.remove('is-just-placed');
+      }
+      justPlacedCells = [];
+
       var placedMap = {};
       if (placedCoords) {
         for (var i = 0; i < placedCoords.length; i++) {
@@ -229,14 +263,17 @@
 
       for (var r = 0; r < engine.BOARD_SIZE; r++) {
         for (var c = 0; c < engine.BOARD_SIZE; c++) {
-          var el = boardCells[r][c];
           var val = board[r][c];
-          el.className = 'board-cell';
-          if (val >= 0) {
-            el.classList.add('is-filled', 'block-color-' + val);
-            if (placedMap[r + ':' + c]) {
-              el.classList.add('is-just-placed');
-            }
+          var isPlaced = Boolean(placedMap[r + ':' + c]);
+          var el = boardCells[r][c];
+
+          if (renderedBoard[r][c] !== val) {
+            renderedBoard[r][c] = val;
+            el.className = val >= 0 ? 'board-cell is-filled block-color-' + val : 'board-cell';
+          }
+          if (isPlaced && val >= 0) {
+            el.classList.add('is-just-placed');
+            justPlacedCells.push(el);
           }
         }
       }
@@ -534,26 +571,24 @@
     }
 
     function updateDragPosition(clientX, clientY) {
-      var snap = engine.getSnapshot();
-      var piece = snap.tray[dragState.slotIndex];
-      if (!piece) {
+      var piece = dragState.piece;
+      var geom = dragState.geom;
+      if (!piece || !geom) {
         return;
       }
 
       var touchOffsetY = dragState.pointerType === 'touch' ? -56 : 0;
       var cols = piece.shape[0].length;
       var rows = piece.shape.length;
-      var ghostWidth = cols * dragState.cellSize + (cols - 1) * dragState.gapSize;
-      var ghostHeight = rows * dragState.cellSize + (rows - 1) * dragState.gapSize;
+      var ghostWidth = cols * geom.cellSize + (cols - 1) * geom.gapSize;
+      var ghostHeight = rows * geom.cellSize + (rows - 1) * geom.gapSize;
 
       var left = clientX - ghostWidth / 2;
       var top = clientY + touchOffsetY - ghostHeight / 2;
 
-      dragGhost.style.left = left + 'px';
-      dragGhost.style.top = top + 'px';
+      dragGhost.style.transform = 'translate3d(' + left + 'px, ' + top + 'px, 0)';
 
-      // Hitung posisi sel papan terdekat berdasarkan pusat sel kiri-atas ghost
-      var geom = measureBoardGeometry();
+      // Hitung posisi sel papan terdekat dari geometri yang sudah di-cache
       var step = geom.cellSize + geom.gapSize;
       var pad = 6;
       var firstCenterX = left + geom.cellSize / 2;
@@ -582,6 +617,13 @@
       if (!dragState.active) {
         return;
       }
+      if (dragState.rafId) {
+        cancelAnimationFrame(dragState.rafId);
+        dragState.rafId = 0;
+        if (dragState.dragging && !cancelled) {
+          updateDragPosition(dragState.pendingX, dragState.pendingY);
+        }
+      }
       var wasDragging = dragState.dragging;
       var slotIndex = dragState.slotIndex;
       var targetRow = dragState.targetRow;
@@ -596,6 +638,8 @@
       dragState.active = false;
       dragState.dragging = false;
       dragState.pointerId = null;
+      dragState.geom = null;
+      dragState.piece = null;
       clearBoardPreviews();
 
       if (cancelled) {
@@ -616,17 +660,18 @@
     }
 
     blockTrayEl.addEventListener('pointerdown', function (e) {
+      audio.unlock();
       var slotEl = e.target.closest('.tray-slot');
       if (!slotEl || slotEl.classList.contains('is-empty')) {
         return;
       }
       var slotIndex = Number(slotEl.dataset.slot);
       var snap = engine.getSnapshot();
-      if (!snap.tray[slotIndex] || snap.isGameOver) {
+      var piece = snap.tray[slotIndex];
+      if (!piece || snap.isGameOver) {
         return;
       }
 
-      var geom = measureBoardGeometry();
       dragState.active = true;
       dragState.dragging = false;
       dragState.slotIndex = slotIndex;
@@ -634,37 +679,60 @@
       dragState.pointerType = e.pointerType || 'mouse';
       dragState.startX = e.clientX;
       dragState.startY = e.clientY;
+      dragState.pendingX = e.clientX;
+      dragState.pendingY = e.clientY;
+      dragState.rafId = 0;
       dragState.targetRow = -1;
       dragState.targetCol = -1;
-      dragState.cellSize = geom.cellSize;
-      dragState.gapSize = geom.gapSize;
+      dragState.geom = measureBoardGeometry();
+      dragState.piece = piece;
     });
 
     global.addEventListener('pointermove', function (e) {
       if (!dragState.active || e.pointerId !== dragState.pointerId) {
         return;
       }
-      var dx = e.clientX - dragState.startX;
-      var dy = e.clientY - dragState.startY;
-      if (!dragState.dragging && Math.hypot(dx, dy) > 8) {
-        dragState.dragging = true;
-        var snap = engine.getSnapshot();
-        var piece = snap.tray[dragState.slotIndex];
-        if (!piece) {
-          endDrag(true);
+      dragState.pendingX = e.clientX;
+      dragState.pendingY = e.clientY;
+
+      if (!dragState.dragging) {
+        var dx = e.clientX - dragState.startX;
+        var dy = e.clientY - dragState.startY;
+        if (Math.hypot(dx, dy) <= 8) {
           return;
         }
+        dragState.dragging = true;
         var slotEl = blockTrayEl.querySelector('[data-slot="' + dragState.slotIndex + '"]');
         if (slotEl) {
           slotEl.classList.add('is-dragging');
         }
-        buildGhostForPiece(piece, dragState.cellSize, dragState.gapSize);
+        buildGhostForPiece(dragState.piece, dragState.geom.cellSize, dragState.geom.gapSize);
         dragGhost.hidden = false;
+        updateDragPosition(dragState.pendingX, dragState.pendingY);
+        return;
       }
-      if (dragState.dragging) {
-        updateDragPosition(e.clientX, e.clientY);
+
+      if (!dragState.rafId) {
+        dragState.rafId = requestAnimationFrame(function () {
+          dragState.rafId = 0;
+          if (dragState.dragging) {
+            updateDragPosition(dragState.pendingX, dragState.pendingY);
+          }
+        });
       }
     });
+
+    global.addEventListener('resize', function () {
+      if (dragState.active) {
+        dragState.geom = measureBoardGeometry();
+      }
+    }, { passive: true });
+
+    global.addEventListener('scroll', function () {
+      if (dragState.active) {
+        dragState.geom = measureBoardGeometry();
+      }
+    }, { passive: true });
 
     global.addEventListener('pointerup', function (e) {
       if (dragState.active && e.pointerId === dragState.pointerId) {

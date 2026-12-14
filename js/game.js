@@ -189,24 +189,42 @@
     return true;
   }
 
-  function analyzePlacement(board, piece, startRow, startCol) {
+  function analyzePlacement(board, piece, startRow, startCol, includeBoardCopy) {
     if (!piece || !canPlace(board, piece.shape, startRow, startCol)) {
       return { valid: false, rowsToClear: [], colsToClear: [] };
     }
-    var temp = cloneBoard(board);
-    for (var r = 0; r < piece.shape.length; r++) {
-      for (var c = 0; c < piece.shape[0].length; c++) {
-        if (piece.shape[r][c] === 1) {
-          temp[startRow + r][startCol + c] = piece.color;
+
+    var pRows = piece.shape.length;
+    var pCols = piece.shape[0].length;
+    var temp = includeBoardCopy ? cloneBoard(board) : null;
+
+    if (temp) {
+      for (var r = 0; r < pRows; r++) {
+        for (var c = 0; c < pCols; c++) {
+          if (piece.shape[r][c] === 1) {
+            temp[startRow + r][startCol + c] = piece.color;
+          }
         }
       }
+    }
+
+    function isFilledAfterMove(rr, cc) {
+      if (board[rr][cc] !== -1) {
+        return true;
+      }
+      var pr = rr - startRow;
+      var pc = cc - startCol;
+      if (pr >= 0 && pr < pRows && pc >= 0 && pc < pCols) {
+        return piece.shape[pr][pc] === 1;
+      }
+      return false;
     }
 
     var rowsToClear = [];
     for (var rr = 0; rr < BOARD_SIZE; rr++) {
       var fullRow = true;
       for (var cc = 0; cc < BOARD_SIZE; cc++) {
-        if (temp[rr][cc] === -1) {
+        if (!isFilledAfterMove(rr, cc)) {
           fullRow = false;
           break;
         }
@@ -220,7 +238,7 @@
     for (var colIdx = 0; colIdx < BOARD_SIZE; colIdx++) {
       var fullCol = true;
       for (var rowIdx = 0; rowIdx < BOARD_SIZE; rowIdx++) {
-        if (temp[rowIdx][colIdx] === -1) {
+        if (!isFilledAfterMove(rowIdx, colIdx)) {
           fullCol = false;
           break;
         }
@@ -324,17 +342,38 @@
     var persisted = storage.loadState();
     var currentMode = 'classic';
     var activeRun = null;
+    var saveTimer = null;
 
     audio.setEnabled(persisted.soundEnabled);
 
-    function persistCurrentRun() {
+    function flushStateNow() {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      storage.saveState(persisted);
+    }
+
+    function persistCurrentRun(immediate) {
       if (currentMode === 'daily') {
         persisted.dailyRun = activeRun;
       } else {
         persisted.classicRun = activeRun;
       }
-      storage.saveState(persisted);
+      if (immediate) {
+        flushStateNow();
+        return;
+      }
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+      }
+      saveTimer = setTimeout(function () {
+        saveTimer = null;
+        storage.saveState(persisted);
+      }, 0);
     }
+
+    global.addEventListener('beforeunload', flushStateNow);
 
     function loadOrStartMode(mode, forceFresh) {
       currentMode = mode === 'daily' ? 'daily' : 'classic';
@@ -359,7 +398,7 @@
         return { ok: false, reason: 'empty-slot' };
       }
 
-      var check = analyzePlacement(activeRun.board, piece, startRow, startCol);
+      var check = analyzePlacement(activeRun.board, piece, startRow, startCol, true);
       if (!check.valid) {
         audio.playInvalid();
         return { ok: false, reason: 'invalid' };
