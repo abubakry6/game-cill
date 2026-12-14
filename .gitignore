@@ -1,0 +1,15 @@
+# Sistem Operasi & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Log & Sementara
+*.log
+*.tmp
+
+# Vercel Local
+.vercel

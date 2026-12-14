@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="SlateGrid — Game Block Puzzle strategi 8x8 yang bersih, ringan, responsif untuk HP & PC, dan siap dimainkan kapan saja.">
+  <meta name="theme-color" content="#0F172A">
+  <title>SlateGrid — Block Puzzle Strategi 8×8</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%2338BDF8'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' fill='%2364748B'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%2364748B'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%2310B981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header & Navigasi Pintar -->
+    <header class="navbar">
+      <div class="navbar-inner">
+        <a href="#klasik" class="brand" id="brandHome" aria-label="SlateGrid Beranda">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="9" height="9" rx="2.2" fill="currentColor" opacity="0.95"/>
+              <rect x="13" y="2" width="9" height="9" rx="2.2" fill="#0284C7"/>
+              <rect x="2" y="13" width="9" height="9" rx="2.2" fill="#10B981"/>
+              <rect x="13" y="13" width="9" height="9" rx="2.2" fill="currentColor" opacity="0.35"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SlateGrid</span>
+            <span class="brand-tag">8×8</span>
+          </span>
+        </a>
+
+        <nav class="nav-tabs" aria-label="Navigasi Utama">
+          <button type="button" class="nav-tab is-active" data-tab="classic" id="tabClassic">
+            <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Klasik</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="daily" id="tabDaily">
+            <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Harian</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="history" id="tabHistory">
+            <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v5h5"/>
+              <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+              <path d="M12 7v5l4 2"/>
+            </svg>
+            <span>Riwayat</span>
+          </button>
+        </nav>
+
+        <!-- Tombol Menu Lainnya di Kanan -->
+        <div class="more-menu-wrap">
+          <button type="button" class="btn-more" id="moreMenuBtn" aria-expanded="false" aria-haspopup="true" aria-controls="moreDropdown">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+            <span class="more-label">Lainnya</span>
+          </button>
+
+          <div class="more-dropdown" id="moreDropdown" role="menu" hidden>
+            <button type="button" class="dropdown-item" id="menuHowToBtn" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span>Cara Bermain</span>
+            </button>
+            <button type="button" class="dropdown-item" id="menuSoundBtn" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span>Suara Efek</span>
+              <span class="item-pill" id="soundStatusPill">Aktif</span>
+            </button>
+            <button type="button" class="dropdown-item" id="menuThemeBtn" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              <span>Tema Gelap</span>
+              <span class="item-pill" id="themeStatusPill">Mati</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item is-danger" id="menuResetHistoryBtn" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              <span>Reset Riwayat</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- VIEW 1: ARENA PERMAINAN -->
+      <section id="arenaView" class="view-section" aria-label="Arena Permainan">
+        <!-- Banner Tantangan Harian -->
+        <div class="daily-banner" id="dailyBanner" hidden>
+          <div class="daily-banner-info">
+            <span class="daily-badge" id="dailyDateBadge">Tantangan Hari Ini</span>
+            <p class="daily-desc" id="dailyBannerText">Capai target <strong>1.000 poin</strong> dari papan awal hari ini.</p>
+          </div>
+          <span class="daily-status-chip" id="dailyStatusChip">Belum Selesai</span>
+        </div>
+
+        <!-- Kartu Dashboard Metrik 3-Kolom Kompak -->
+        <div class="metrics-grid" aria-label="Ringkasan Skor">
+          <div class="metric-card">
+            <span class="metric-label">Skor Saat Ini</span>
+            <strong class="metric-value" id="metricScore">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metricBestLabel">Rekor Terbaik</span>
+            <strong class="metric-value" id="metricBest">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metricThirdLabel">Streak Combo</span>
+            <strong class="metric-value" id="metricThirdValue">0×</strong>
+          </div>
+        </div>
+
+        <!-- Papan 8x8 -->
+        <div class="board-stage">
+          <div class="combo-callout" id="comboCallout" aria-live="polite" hidden></div>
+          <div class="board-frame">
+            <div class="game-board" id="gameBoard" role="grid" aria-label="Papan Puzzle 8 kali 8"></div>
+          </div>
+        </div>
+
+        <!-- Tombol Taktis (Undo, Putar, Ulangi) -->
+        <div class="tactical-bar" aria-label="Alat Bantu Permainan">
+          <button type="button" class="tactical-btn" id="undoBtn" title="Batalkan 1 langkah terakhir (Tombol U)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+            <span>Undo</span>
+            <span class="quota-badge" id="undoQuota">1</span>
+          </button>
+
+          <button type="button" class="tactical-btn" id="rotateBtn" title="Putar balok terpilih 90° (Tombol R)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>Putar 90°</span>
+            <span class="quota-badge" id="rotateQuota">1</span>
+          </button>
+
+          <button type="button" class="tactical-btn tactical-btn-ghost" id="restartBtn" title="Mulai ronde baru">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Ulangi</span>
+          </button>
+        </div>
+
+        <!-- Tray 3 Slot Balok -->
+        <div class="tray-card">
+          <div class="tray-header">
+            <span class="tray-hint" id="trayHint">Tarik balok ke papan, atau ketuk balok lalu ketuk sel tujuan.</span>
+          </div>
+          <div class="block-tray" id="blockTray" aria-label="Pilihan Balok"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RIWAYAT & STATISTIK -->
+      <section id="historyView" class="view-section" aria-label="Riwayat Permainan" hidden>
+        <div class="metrics-grid metrics-grid-history">
+          <div class="metric-card">
+            <span class="metric-label">Total Sesi</span>
+            <strong class="metric-value" id="statTotalSessions">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Skor Rata-Rata</span>
+            <strong class="metric-value" id="statAvgScore">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Garis Hancur</span>
+            <strong class="metric-value" id="statTotalLines">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Riwayat Sesi Permainan</h2>
+              <p class="panel-subtitle">Tersimpan lokal di perangkat Anda dengan ID sesi otomatis.</p>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="refreshHistoryBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              <span>Segarkan</span>
+            </button>
+          </div>
+
+          <!-- Filter & Search -->
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="search" id="historySearch" class="input-field input-search" placeholder="Cari ID sesi (SG-...) atau tanggal..." autocomplete="off">
+            </div>
+            <select id="historyFilter" class="input-field input-select" aria-label="Filter Mode Permainan">
+              <option value="Semua">Semua Mode</option>
+              <option value="Klasik">Mode Klasik</option>
+              <option value="Harian">Tantangan Harian</option>
+            </select>
+          </div>
+
+          <!-- Tabel Responsif Anti-Teks Kepotong -->
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Waktu</th>
+                  <th>Mode</th>
+                  <th>Skor</th>
+                  <th>Garis / Combo</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="historyEmptyState" hidden>
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M8 12h8"/>
+                <path d="M12 8v8"/>
+              </svg>
+              <p id="historyEmptyText">Belum ada riwayat permainan. Selesaikan satu ronde untuk mencatat skor pertama Anda!</p>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar" id="historyPagination" hidden>
+            <button type="button" class="btn-secondary btn-sm" id="prevPageBtn">Sebelumnya</button>
+            <span class="pagination-info" id="paginationInfo">Halaman 1 dari 1</span>
+            <button type="button" class="btn-secondary btn-sm" id="nextPageBtn">Berikutnya</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Layer Ghost saat Drag & Drop -->
+  <div id="dragGhost" class="drag-ghost" hidden aria-hidden="true"></div>
+
+  <!-- Modal Ringkasan Game Over -->
+  <div class="modal-backdrop" id="gameOverModal" hidden role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card">
+      <div class="modal-icon-badge" id="gameOverBadge">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="gameOverTitle">Ronde Selesai</h2>
+      <p class="modal-subtitle" id="gameOverSubtitle">Tidak ada lagi langkah yang muat di papan.</p>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>Skor Akhir</span>
+          <strong id="summaryScore">0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Garis Hancur</span>
+          <strong id="summaryLines">0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Combo Maks</span>
+          <strong id="summaryCombo">0×</strong>
+        </div>
+      </div>
+
+      <p class="session-id-note" id="summarySessionId">ID Sesi: -</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="viewHistoryFromModalBtn">Lihat Riwayat</button>
+        <button type="button" class="btn-primary" id="playAgainBtn">Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cara Bermain -->
+  <div class="modal-backdrop" id="howToModal" hidden role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card modal-card-left">
+      <div class="modal-header-row">
+        <h2 class="modal-title" id="howToTitle">Cara Bermain SlateGrid</h2>
+        <button type="button" class="btn-icon-close" id="closeHowToBtn" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <ul class="howto-list">
+        <li><strong>Susun Balok:</strong> Tarik balok dari tray bawah ke papan 8×8, atau ketuk balok lalu ketuk sel tujuan.</li>
+        <li><strong>Hancurkan Garis:</strong> Penuhi satu baris mendatar atau kolom menurun (8 kotak) untuk menghancurkannya dan mencetak poin.</li>
+        <li><strong>Cetak Combo:</strong> Hancurkan 2 garis atau lebih sekaligus, atau bersihkan garis secara beruntun untuk bonus poin ekstra.</li>
+        <li><strong>Undo &amp; Putar (1× per Ronde):</strong> Gunakan <em>Undo</em> untuk membatalkan langkah terakhir, atau pilih balok lalu tekan <em>Putar 90°</em> saat posisi sempit.</li>
+        <li><strong>Tantangan Harian:</strong> Papan dan urutan balok baru setiap hari. Capai 1.000 poin untuk menyelesaikan misi harian!</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="gotItBtn">Siap Bermain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset Riwayat -->
+  <div class="modal-backdrop" id="resetModal" hidden role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="resetTitle">Hapus Semua Riwayat?</h2>
+      <p class="modal-subtitle">Seluruh catatan sesi dan skor terbaik di perangkat ini akan dikosongkan permanen.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelResetBtn">Batal</button>
+        <button type="button" class="btn-danger" id="confirmResetBtn">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/ui.js" defer></script>
+</body>
+</html>
